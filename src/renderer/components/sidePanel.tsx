@@ -7,6 +7,7 @@ import { TerminalIcon } from '../../icons/terminal';
 import { useSidePanelFocusManagement } from '../lib/focusManagement';
 import { SidePanelItem } from './sidePanelItem';
 import { SelectedRunningTime } from './selectedRunningTime';
+import { TrafficConeIcon } from '../../icons/trafficCone';
 
 export interface SidePanelProps {
   paneRef: RefObject<HTMLDivElement | null>;
@@ -30,7 +31,7 @@ export const SidePanel = ({
   return (
     <div
       ref={paneRef}
-      className="side-panel h-screen w-1/6 min-w-0 overflow-hidden bg-[#dfdfdf]"
+      className="side-panel h-screen w-1/6 min-w-0 shrink-0 overflow-hidden bg-[#dfdfdf]"
       onMouseDownCapture={onPaneMouseDownCapture}
     >
       {(settings?.directories ?? []).map((directory) => (
@@ -65,6 +66,14 @@ export const SidePanel = ({
         key="Logs"
         itemName="Logs"
         icon={<TerminalIcon className="mt-0.75 mb-1 h-4" />}
+        selected={selected}
+        setSelected={setSelected}
+      />
+
+      <SidePanelItem
+        key="VLC"
+        itemName="VLC Playlist"
+        icon={<TrafficConeIcon className="mt-0.75 mb-1 h-4" />}
         selected={selected}
         setSelected={setSelected}
       />

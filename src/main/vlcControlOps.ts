@@ -3,12 +3,12 @@ import { pathToFileURL } from 'node:url';
 import {
   type Track,
   type Album,
-  type VlcCommand,
   type VlcLaunchCommand,
   type VlcPlaylistEntryV3,
   type VlcPlaylistV4,
   type VlcRequestFile,
   type VlcWebRequestOptions,
+  type VlcCommand,
   VlcStatus,
   VlcPlaylist
 } from '../types';
@@ -165,18 +165,7 @@ export const enqueueAlbum = async (album: Album) => {
 };
 
 const enqueue = async (track: Track) => {
-  return await sendToVlcWeb({
-    command: 'in_enqueue',
-    input: pathToFileURL(track.fullPath).href,
-    // VLC reports -1 for an item whose duration it has not parsed yet. The
-    // queue is not preparsed, so supply the duration we already have from the
-    // track metadata; VLC stores it as the playlist item's duration.
-    duration: track.duration
-  });
-};
-
-export const getPlaylist = async () => {
-  return await sendToVlcWeb({ file: 'playlist.json', command: null });
+  return await sendToVlcWeb({ command: 'in_enqueue', input: pathToFileURL(track.fullPath).href });
 };
 
 const flattenPlaylistV3 = (entries: VlcPlaylistEntryV3[]): VlcPlaylistV4 =>
@@ -210,11 +199,11 @@ type VlcResponseFor<F extends VlcRequestFile> = {
   'playlist.json': VlcPlaylistV4;
 }[F];
 
-async function sendToVlcWeb<F extends VlcRequestFile = 'status.json'>(
+export async function sendToVlcWeb<F extends VlcRequestFile = 'status.json'>(
   vlcCommand: VlcCommand & { file?: F },
   options?: VlcWebRequestOptions
 ): Promise<VlcResponseFor<F> | undefined>;
-async function sendToVlcWeb(
+export async function sendToVlcWeb(
   vlcCommand: VlcCommand,
   options: VlcWebRequestOptions = {}
 ): Promise<VlcStatus | VlcPlaylistV4 | undefined> {

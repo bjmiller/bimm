@@ -20,7 +20,8 @@ const config = defineConfig(
         ...globals.es2015,
         ...globals.browser,
         ...globals.node,
-        ...globals.jest
+        ...globals.jest,
+        ...{ status: 'off' }
       },
       parserOptions: {
         ecmaFeatures: {

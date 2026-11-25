@@ -501,14 +501,16 @@ const VlcStatusCommon = z.object({
   version: z.string(),
   volume: z.number(),
   seek_sec: z.number().optional(),
+  /** Running time completed in track */
   time: z.number(),
+  /** Track percentage complete */
   position: z.number(),
   currentplid: z.number(),
   audiodelay: z.number(),
   rate: z.number(),
   subtitledelay: z.number(),
   length: z.number(),
-  // Boolean when a video output exists; 0 otherwise.
+  /**  Boolean when a video output exists; 0 otherwise. */
   fullscreen: z.union([z.boolean(), z.number()]),
   aspectratio: z.string().optional(),
   audiofilters: z.record(z.string(), z.string()).optional(),

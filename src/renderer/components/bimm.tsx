@@ -8,6 +8,7 @@ import { Settings } from './settings';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppFocusManagement } from '../lib/focusManagement';
 import { useMainLogSync } from '../lib/useMainLogSync';
+import { VlcPlaylist } from './vlcPlaylist';
 
 export const Bimm = () => {
   const trpc = useTRPC();
@@ -137,7 +138,7 @@ export const Bimm = () => {
       )}
       {!albumListSelected &&
         {
-          Inbox: (
+          'Inbox': (
             <Inbox
               clearRowFocus={clearInboxRowFocus}
               focusFirstRowRequest={focusInboxFirstRowRequest}
@@ -146,8 +147,9 @@ export const Bimm = () => {
               key="Inbox"
             />
           ),
-          Settings: <Settings paneRef={mainPaneRef} />,
-          Logs: <Logs paneRef={mainPaneRef} key="Logs" />
+          'Settings': <Settings paneRef={mainPaneRef} />,
+          'Logs': <Logs paneRef={mainPaneRef} key="Logs" />,
+          'VLC Playlist': <VlcPlaylist paneRef={mainPaneRef} />
         }[selected ?? '']}
     </div>
   );

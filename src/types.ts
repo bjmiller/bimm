@@ -596,6 +596,13 @@ export type VlcPlaylistLeafV4 = z.infer<typeof VlcPlaylistLeafV4>;
 export const VlcPlaylistV4 = z.array(VlcPlaylistLeafV4);
 export type VlcPlaylistV4 = z.infer<typeof VlcPlaylistV4>;
 
+// A playlist leaf enriched by the main process with the catalog track that
+// owns the same filesystem path. VLC's own `duration` is left untouched.
+export const VlcPlaylistItem = VlcPlaylistLeafV4.extend({
+  track: Track.optional()
+});
+export type VlcPlaylistItem = z.infer<typeof VlcPlaylistItem>;
+
 export const VlcPlaylist = z.union([VlcPlaylistV3, VlcPlaylistV4]);
 export type VlcPlaylist = z.infer<typeof VlcPlaylist>;
 

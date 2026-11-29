@@ -1,5 +1,5 @@
 import { initTRPC } from '@trpc/server';
-import { Album, AlbumTagUpdate, AppSettings, CompressedFile, VlcCommand } from '../types';
+import { Album, AlbumTagUpdate, AppSettings, CompressedFile } from '../types';
 import superjson from 'superjson';
 import {
   moveAlbumToTarget,
@@ -15,7 +15,7 @@ import {
 import { fetchChosicGenres, fetchMissingChosicGenres } from './chosicGenreOps';
 import { fetchBandcampTags, fetchMissingBandcampTags } from './bandcampTagOps';
 import { z } from 'zod';
-import { addAndPlayAlbums, enqueueAlbums, sendToVlcWeb } from './vlcControlOps';
+import { addAndPlayAlbums, enqueueAlbums, getPlaylist, sendToVlcWeb } from './vlcControlOps';
 import { extractAndIngestAlbum } from './archiveOps';
 import { createMainLogStream, recentMainLogs } from './logBroadcaster';
 // import log from 'electron-log/main.js';
@@ -100,7 +100,7 @@ export const appRouter = t.router({
       return await sendToVlcWeb({ file: 'status.json', command: null });
     }),
     getPlaylist: t.procedure.query(async () => {
-      return await sendToVlcWeb({ file: 'playlist.json', command: null });
+      return await getPlaylist();
     })
   },
   logs: {

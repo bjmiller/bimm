@@ -1,5 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   type Track,
   type Album,
@@ -13,6 +13,7 @@ import {
   VlcPlaylist
 } from '../types';
 import { readOrCreateSettings } from './backendOps';
+import { ensureTrackIndex, getTrackForPath, rememberTrack } from './trackIndex';
 import log from 'electron-log/main.js';
 
 const VLC_READY_TIMEOUT_MS = 30000;
@@ -158,6 +159,7 @@ export const enqueueAlbum = async (album: Album) => {
   tracks?.sort((l: Track, r: Track) => (l.disk ?? 1) * 1000 + (l.track ?? 1) - ((r.disk ?? 1) * 1000 + (r.track ?? 1)));
   if (tracks != null) {
     for (const track of tracks) {
+      rememberTrack(track);
       // eslint-disable-next-line no-await-in-loop
       await enqueue(track);
     }
@@ -166,6 +168,27 @@ export const enqueueAlbum = async (album: Album) => {
 
 const enqueue = async (track: Track) => {
   return await sendToVlcWeb({ command: 'in_enqueue', input: pathToFileURL(track.fullPath).href });
+};
+
+const trackForUri = (uri: string) => {
+  if (!uri.startsWith('file:')) {
+    return undefined;
+  }
+  try {
+    return getTrackForPath(fileURLToPath(uri));
+  } catch {
+    return undefined;
+  }
+};
+
+export const getPlaylist = async () => {
+  const playlist = await sendToVlcWeb({ file: 'playlist.json', command: null });
+  if (playlist == null) {
+    return undefined;
+  }
+  const directories = (await readOrCreateSettings())?.directories ?? [];
+  await ensureTrackIndex(directories);
+  return playlist.map((entry) => ({ ...entry, track: trackForUri(entry.uri) }));
 };
 
 const flattenPlaylistV3 = (entries: VlcPlaylistEntryV3[]): VlcPlaylistV4 =>

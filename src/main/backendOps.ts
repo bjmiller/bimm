@@ -20,6 +20,7 @@ import {
 } from '../types';
 import { moveToTarget, resolveNewAlbumTargetDir } from './archiveOps';
 import { updateAlbumInCaches } from './albumCache';
+import { rememberAlbumTracks } from './trackIndex';
 import { messageFrom } from './lib/messageFrom';
 import { normalizeTagList } from '../lib/tags';
 
@@ -328,6 +329,9 @@ export const readCachedAlbums = async (root: string | undefined): Promise<Album[
   if (root == null || root === '') return undefined;
   const { readAlbumCache } = await import('./albumCache');
   const cached = await readAlbumCache(root);
+  if (cached != null) {
+    rememberAlbumTracks(cached);
+  }
   return cached != null && cached.length > 0 ? cached : undefined;
 };
 
@@ -336,6 +340,7 @@ export const refreshAlbumCache = async (root: string | undefined): Promise<Album
 
   log.info(`Scanning filesystem for ${root}...`);
   const albums = await readAlbumDirectories(root);
+  rememberAlbumTracks(albums);
   const { writeAlbumCache } = await import('./albumCache');
   await writeAlbumCache(root, albums);
   return albums;

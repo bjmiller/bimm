@@ -5,11 +5,13 @@ import duration from 'dayjs/plugin/duration';
 import clsx from 'clsx';
 import { useTRPC } from '../lib/trpc';
 import { PlaylistEntry, type PlaylistRow } from '../lib/PlaylistEntry';
+import { type VlcPlaylistItem } from '../../types';
 
 dayjs.extend(duration);
 
 const STATUS_REFRESH_INTERVAL_MS = 500;
 const UNKNOWN_DURATION_REFRESH_INTERVAL_MS = 500;
+const PLAYIST_DEFAULT_REFRESH_INTERVAL = 1000;
 const SECONDS_PER_HOUR = 3600;
 const PERCENT = 100;
 
@@ -32,6 +34,32 @@ const formatElapsed = (row: PlaylistRow) => {
   return row.duration == null
     ? formatDuration(row.elapsed)
     : `${formatDuration(row.elapsed)} / ${formatDuration(row.duration)}`;
+};
+
+// Reconcile by VLC id so each row keeps its PlaylistEntry, and therefore its
+// cached snapshot, across playlist polls. `setPlaylistItem` only changes the
+// snapshot when the projected row fields change.
+const reconcilePlaylistEntries = (playlist: VlcPlaylistItem[], entryCache: Map<string, PlaylistEntry>) => {
+  const seen = new Set<string>();
+  const entries = playlist.map((item) => {
+    seen.add(item.id);
+    let entry = entryCache.get(item.id);
+    if (entry == null) {
+      entry = new PlaylistEntry(item);
+      entryCache.set(item.id, entry);
+    } else {
+      entry.setPlaylistItem(item);
+    }
+    return entry;
+  });
+
+  for (const id of entryCache.keys()) {
+    if (!seen.has(id)) {
+      entryCache.delete(id);
+    }
+  }
+
+  return entries;
 };
 
 const PlaylistRowView = memo(function PlaylistRowViewInner({ row }: { row: PlaylistRow }) {
@@ -63,7 +91,9 @@ export const VlcPlaylist = ({ paneRef }: VlcPlaylistProps) => {
   const playlistQuery = useQuery(
     trpc.vlc.getPlaylist.queryOptions(undefined, {
       refetchInterval: (query) =>
-        query.state.data?.some((entry) => entry.duration < 0) ? UNKNOWN_DURATION_REFRESH_INTERVAL_MS : false
+        query.state.data?.some((entry) => entry.duration < 0)
+          ? UNKNOWN_DURATION_REFRESH_INTERVAL_MS
+          : PLAYIST_DEFAULT_REFRESH_INTERVAL
     })
   );
   const statusQuery = useQuery(
@@ -73,36 +103,10 @@ export const VlcPlaylist = ({ paneRef }: VlcPlaylistProps) => {
     })
   );
 
-  // Reconcile by VLC id so each row keeps its PlaylistEntry, and therefore its
-  // cached snapshot, across playlist polls. `setPlaylistItem` only changes the
-  // snapshot when the projected row fields change.
   const [entryCache] = useState(() => new Map<string, PlaylistEntry>());
   const entries = useMemo(() => {
     const playlist = playlistQuery.data;
-    if (playlist == null) {
-      return [];
-    }
-
-    const seen = new Set<string>();
-    const next = playlist.map((item) => {
-      seen.add(item.id);
-      let entry = entryCache.get(item.id);
-      if (entry == null) {
-        entry = new PlaylistEntry(item);
-        entryCache.set(item.id, entry);
-      } else {
-        entry.setPlaylistItem(item);
-      }
-      return entry;
-    });
-
-    for (const id of entryCache.keys()) {
-      if (!seen.has(id)) {
-        entryCache.delete(id);
-      }
-    }
-
-    return next;
+    return playlist == null ? [] : reconcilePlaylistEntries(playlist, entryCache);
   }, [playlistQuery.data, entryCache]);
 
   // Status is global, but it only projects onto the one playlist item VLC

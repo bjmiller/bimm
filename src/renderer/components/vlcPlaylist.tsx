@@ -65,16 +65,16 @@ const reconcilePlaylistEntries = (playlist: VlcPlaylistItem[], entryCache: Map<s
 const PlaylistRowView = memo(function PlaylistRowViewInner({ row }: { row: PlaylistRow }) {
   return (
     <tr className={clsx('cursor-default', row.isCurrent ? 'bg-blue-200' : 'even:bg-[#f4f5f5]')}>
-      <td className="border-r border-gray-300 px-1.5 py-1 text-right tabular-nums">{row.trackNumber ?? ''}</td>
-      <td className="border-r border-gray-300 px-1.5 py-1">
-        <span className="mr-1 inline-block w-4 text-center">
+      <td className="p-0.75 px-1.5 pt-1 text-right tabular-nums">{row.trackNumber ?? ''}</td>
+      <td className="p-0.75 px-1.5 pt-1">
+        <span className="mr-1 inline-block w-4 text-center align-[1px] text-[10px]">
           {row.isCurrent ? (row.state === 'paused' ? '❚❚' : '▶') : ''}
         </span>
         {row.name}
       </td>
-      <td className="border-r border-gray-300 px-1.5 py-1">{row.artist ?? ''}</td>
-      <td className="border-r border-gray-300 px-1.5 py-1">{row.albumTitle ?? ''}</td>
-      <td className="relative px-1.5 py-1 text-right whitespace-nowrap tabular-nums">
+      <td className="p-0.75 px-1.5 pt-1">{row.artist ?? ''}</td>
+      <td className="p-0.75 px-1.5 pt-1">{row.albumTitle ?? ''}</td>
+      <td className="relative p-0.75 px-1.5 pt-1 text-right whitespace-nowrap tabular-nums">
         {formatElapsed(row)}
         {row.isCurrent && row.progress != null && (
           <div className="absolute inset-x-1.5 bottom-0 h-0.5 overflow-hidden rounded bg-gray-300">

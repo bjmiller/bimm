@@ -1,17 +1,13 @@
 import { memo, useMemo, useState, type RefObject } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import clsx from 'clsx';
-import { useTRPC } from '../lib/trpc';
 import { PlaylistEntry, type PlaylistRow } from '../lib/PlaylistEntry';
+import { useVlcPlaylistQuery, useVlcStatusQuery } from '../lib/vlcQueries';
 import { type VlcPlaylistItem } from '../../types';
 
 dayjs.extend(duration);
 
-const STATUS_REFRESH_INTERVAL_MS = 500;
-const UNKNOWN_DURATION_REFRESH_INTERVAL_MS = 500;
-const PLAYIST_DEFAULT_REFRESH_INTERVAL = 1000;
 const SECONDS_PER_HOUR = 3600;
 const PERCENT = 100;
 
@@ -92,21 +88,8 @@ const PlaylistRowView = memo(function PlaylistRowViewInner({ row }: { row: Playl
 });
 
 export const VlcPlaylist = ({ paneRef }: VlcPlaylistProps) => {
-  const trpc = useTRPC();
-  const playlistQuery = useQuery(
-    trpc.vlc.getPlaylist.queryOptions(undefined, {
-      refetchInterval: (query) =>
-        query.state.data?.some((entry) => entry.duration < 0)
-          ? UNKNOWN_DURATION_REFRESH_INTERVAL_MS
-          : PLAYIST_DEFAULT_REFRESH_INTERVAL
-    })
-  );
-  const statusQuery = useQuery(
-    trpc.vlc.getStatus.queryOptions(undefined, {
-      refetchInterval: STATUS_REFRESH_INTERVAL_MS,
-      refetchIntervalInBackground: true
-    })
-  );
+  const playlistQuery = useVlcPlaylistQuery();
+  const statusQuery = useVlcStatusQuery();
 
   const [entryCache] = useState(() => new Map<string, PlaylistEntry>());
   const entries = useMemo(() => {

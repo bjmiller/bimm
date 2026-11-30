@@ -7,6 +7,7 @@ import { TerminalIcon } from '../../icons/terminal';
 import { useSidePanelFocusManagement } from '../lib/focusManagement';
 import { SidePanelItem } from './sidePanelItem';
 import { SelectedRunningTime } from './selectedRunningTime';
+import { PlaylistSummary } from './playlistSummary';
 import { TrafficConeIcon } from '../../icons/trafficCone';
 
 export interface SidePanelProps {
@@ -31,7 +32,7 @@ export const SidePanel = ({
   return (
     <div
       ref={paneRef}
-      className="side-panel h-screen w-1/6 min-w-0 shrink-0 overflow-hidden bg-[#dfdfdf]"
+      className="side-panel flex h-screen w-1/6 min-w-0 shrink-0 flex-col overflow-hidden bg-[#dfdfdf]"
       onMouseDownCapture={onPaneMouseDownCapture}
     >
       {(settings?.directories ?? []).map((directory) => (
@@ -79,6 +80,10 @@ export const SidePanel = ({
       />
 
       <SelectedRunningTime totalSeconds={selectedRunningTime} selectedCount={selectedCount} />
+
+      <div className="mt-auto">
+        <PlaylistSummary />
+      </div>
     </div>
   );
 };

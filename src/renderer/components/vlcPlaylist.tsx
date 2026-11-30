@@ -67,7 +67,12 @@ const PlaylistRowView = memo(function PlaylistRowViewInner({ row }: { row: Playl
     <tr className={clsx('cursor-default', row.isCurrent ? 'bg-blue-200' : 'even:bg-[#f4f5f5]')}>
       <td className="p-0.75 px-1.5 pt-1 text-right tabular-nums">{row.trackNumber ?? ''}</td>
       <td className="p-0.75 px-1.5 pt-1">
-        <span className="mr-1 inline-block w-4 text-center align-[1px] text-[10px]">
+        <span
+          className={clsx(
+            'mr-1 inline-block w-4 text-center text-[10px]',
+            row.state === 'playing' ? 'align-[2px]' : 'align-[1px]'
+          )}
+        >
           {row.isCurrent ? (row.state === 'paused' ? '❚❚' : '▶') : ''}
         </span>
         {row.name}
@@ -127,7 +132,7 @@ export const VlcPlaylist = ({ paneRef }: VlcPlaylistProps) => {
   }
 
   return (
-    <div className="album-list flex h-lvh flex-auto flex-col" ref={paneRef}>
+    <div className="vlc-playlist flex h-lvh flex-auto flex-col" ref={paneRef}>
       <div className="flex-auto overflow-y-scroll outline-none">
         <table className="w-full border-separate border-spacing-0 text-xs">
           <thead>
